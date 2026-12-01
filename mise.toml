@@ -1,3 +1,6 @@
 [tools]
-node = "lts"
+node = "24"
 pnpm = "10.15.1"
+actionlint = "latest" # lint .github/workflows/*.yml
+shellcheck = "latest" # used by actionlint to check `run:` scripts
+zizmor = "latest"     # security audit for GitHub Actions workflows
