@@ -37,9 +37,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v5
-        with:
-          version: 10.15.1
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -50,21 +48,22 @@ jobs:
       - name: Install dependencies
         run: |
           pnpm install --frozen-lockfile
-          npx playwright install chromium
-          npx playwright install-deps chromium || true
+          pnpm exec playwright install chromium
+          pnpm exec playwright install-deps chromium || true
 
       - name: Build userscripts
         run: pnpm run build
 
       - name: Run browser tests
         run: |
-          if [ -n "${{ github.event.inputs.scripts }}" ]; then
-            echo "Testing scripts: ${{ github.event.inputs.scripts }}"
-            npx playwright test --grep="${{ github.event.inputs.scripts }}"
+          if [ -n "$SCRIPTS" ]; then
+            echo "Testing scripts: $SCRIPTS"
+            pnpm exec playwright test --grep="$SCRIPTS"
           else
-            npx playwright test
+            pnpm exec playwright test
           fi
         env:
+          SCRIPTS: ${{ github.event.inputs.scripts }}
           CI: true
           PLAYWRIGHT_BROWSERS_PATH: ~/.cache/ms-playwright
 
@@ -98,7 +97,7 @@ jobs:
 
       - name: Send email report
         if: always()
-        uses: dawidd6/action-send-email@v1
+        uses: dawidd6/action-send-mail@27bf7a883db6de205849f760badd38a1a3ce0dd0 # v24
         with:
           server_address: ${{ secrets.SMTP_SERVER }}
           server_port: ${{ secrets.SMTP_PORT }}
@@ -115,12 +114,12 @@ jobs:
 
             ${{ job.status == 'success' && 'All userscripts passed!' || 'Some userscripts failed - see attached report for details.' }}
           to: ${{ secrets.EMAIL_RECIPIENT }}
+          from: ${{ secrets.SMTP_USERNAME }}
           attachments: |
             test-results.json
             test-results.xml
             test-report.html
             playwright-report/index.html
-          content_type: text/html
 
       - name: Create issue on failure
         if: failure() && github.event_name == 'schedule'
