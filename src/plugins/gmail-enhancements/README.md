@@ -1,0 +1,40 @@
+# Gmail Enhancements
+
+A userscript that brings some of the Gmail tweaks from the [Meru](https://github.com/zoidsh/meru) desktop app to Gmail in your browser.
+
+## What it does
+
+Meru is an Electron wrapper around Gmail. Many of its Gmail options are really CSS and DOM changes made inside the Gmail page, so they work just as well as a userscript. This script ports those options. Each one can be turned on or off from your userscript manager's menu.
+
+## Features
+
+| Option                              | Default | What it does                                                                                        |
+| ----------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| Hide Gmail logo                     | Off     | Hides the Gmail logo in the top-left corner                                                         |
+| Hide inbox footer                   | On      | Hides the storage/policy footer at the bottom of the message list                                   |
+| Hide promotional banner             | On      | Hides promo banners above the message list (e.g. Google Workspace offers)                           |
+| Hide Upgrade button                 | On      | Hides Gmail's Google One "Upgrade" button                                                           |
+| Hide out-of-office banner           | Off     | Hides the banner Gmail shows while a vacation responder is on                                       |
+| Reverse conversation (newest first) | Off     | Shows the newest message of a conversation at the top                                               |
+| Always show trimmed content         | Off     | Expands quoted/trimmed text and removes the `•••` button                                            |
+| Move attachments to top             | Off     | Moves a message's attachments above its body                                                        |
+| Show sender icons                   | On      | Shows the sender domain's favicon next to each sender in the message list                           |
+| Always compose in new window        | Off     | Clicking Compose opens a pop-out window (like Shift+click)                                          |
+| Always reply/forward in pop-out     | Off     | The header reply arrow and the Reply/Forward links open the reply in a new window instead of inline |
+
+CSS options take effect as soon as you toggle them. Turning off "Move attachments to top" reloads Gmail, because moved attachments can't be put back in place.
+
+## Installation
+
+1. Install a userscript manager like [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/)
+2. Download the userscript from <https://github.com/bricemciver/GreasemonkeyScripts/releases/latest/download/gmail-enhancements.user.js>
+
+## How to Use
+
+1. Open [Gmail](https://mail.google.com/)
+2. Click your userscript manager's toolbar icon. Under **Gmail Enhancements**, click an option to toggle it (✅ on, ⬜ off)
+
+## Notes
+
+- Gmail uses obfuscated class names that change from time to time. If an option stops working, Gmail has probably changed its markup. Please [open an issue](https://github.com/bricemciver/GreasemonkeyScripts/issues).
+- Sender icons are loaded from Google's public favicon service (`www.google.com/s2/favicons`), which receives each sender's domain name.
