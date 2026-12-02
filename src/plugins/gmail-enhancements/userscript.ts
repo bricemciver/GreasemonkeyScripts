@@ -14,6 +14,8 @@
 // relies on. If Gmail changes them, a feature silently does nothing rather than
 // breaking the page.
 
+import { clearTrustedDomains, getTrustedDomains, installLinkCheck, LINK_WARNING_CSS } from './link-warning'
+
 type FeatureKey =
   | 'hideGmailLogo'
   | 'hideInboxFooter'
@@ -26,6 +28,7 @@ type FeatureKey =
   | 'showSenderIcons'
   | 'composeInNewWindow'
   | 'replyForwardInPopOut'
+  | 'checkLinks'
 
 interface Feature {
   key: FeatureKey
@@ -68,6 +71,7 @@ const FEATURES: Feature[] = [
     defaultEnabled: false,
     kind: 'event',
   },
+  { key: 'checkLinks', label: 'Warn about suspicious links', defaultEnabled: true, kind: 'event' },
 ]
 
 const CLASS_PREFIX = 'gme-'
@@ -425,6 +429,16 @@ const registerMenu = (): void => {
       autoClose: false,
     }),
   )
+  menuIds.push(
+    GM_registerMenuCommand(
+      `🗑️ Forget link-check trusted domains (${getTrustedDomains().length})`,
+      () => {
+        clearTrustedDomains()
+        registerMenu()
+      },
+      { id: 'clearTrustedDomains', autoClose: false },
+    ),
+  )
 }
 
 const toggleFeature = (feature: Feature): void => {
@@ -451,9 +465,10 @@ const toggleFeature = (feature: Feature): void => {
 // Start
 // ---------------------------------------------------------------------------
 
-GM_addStyle(CSS)
+GM_addStyle(CSS + LINK_WARNING_CSS)
 applyCssClasses()
 registerMenu()
+installLinkCheck(() => isEnabled('checkLinks'), registerMenu)
 
 const start = (): void => {
   new MutationObserver(scheduleDomFeatures).observe(document.body, { childList: true, subtree: true })

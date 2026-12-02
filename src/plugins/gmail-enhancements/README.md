@@ -21,8 +21,22 @@ Meru is an Electron wrapper around Gmail. Many of its Gmail options are really C
 | Show sender icons                   | On      | Shows the sender domain's favicon next to each sender in the message list                           |
 | Always compose in new window        | Off     | Clicking Compose opens a pop-out window (like Shift+click)                                          |
 | Always reply/forward in pop-out     | Off     | The header reply arrow and the Reply/Forward links open the reply in a new window instead of inline |
+| Warn about suspicious links         | On      | Before opening a link in an email, warns if it looks deceptive (see below)                          |
 
 CSS options take effect as soon as you toggle them. Turning off "Move attachments to top" reloads Gmail, because moved attachments can't be put back in place.
+
+## Suspicious link warnings
+
+Links in a message open normally unless something about the link itself looks deceptive. Then a dialog shows what's wrong and the real destination, and you can go back or open it anyway. The script warns when:
+
+- the link's text shows one site (e.g. `www.paypal.com`) but the link goes to another;
+- the address uses international characters that can imitate ordinary letters (punycode, e.g. a Cyrillic "а");
+- the link goes to a bare IP address;
+- the address hides its real site behind `name@` (e.g. `https://paypal.com@evil.example`).
+
+This isn't a blocklist and doesn't know which sites are malicious. For that, turn on uBlock Origin's malware lists (**Filter lists → Malware protection, security**). The two work well together.
+
+Tick "Don't warn again for …" in the dialog to stop warnings for a destination, for example a newsletter's click-tracking domain. The menu item **Forget link-check trusted domains** clears that list. Links opened from the right-click menu aren't checked.
 
 ## Installation
 
