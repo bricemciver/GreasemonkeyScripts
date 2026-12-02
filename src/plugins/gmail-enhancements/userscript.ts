@@ -14,6 +14,7 @@
 // relies on. If Gmail changes them, a feature silently does nothing rather than
 // breaking the page.
 
+import { loadClippedMessages } from './clipped-messages'
 import { clearTrustedDomains, getTrustedDomains, installLinkCheck, LINK_WARNING_CSS } from './link-warning'
 
 type FeatureKey =
@@ -29,6 +30,7 @@ type FeatureKey =
   | 'composeInNewWindow'
   | 'replyForwardInPopOut'
   | 'checkLinks'
+  | 'loadClippedMessages'
 
 interface Feature {
   key: FeatureKey
@@ -59,6 +61,13 @@ const FEATURES: Feature[] = [
     reloadOnDisable: true,
   },
   { key: 'showSenderIcons', label: 'Show sender icons', defaultEnabled: true, kind: 'dom' },
+  {
+    key: 'loadClippedMessages',
+    label: 'Load clipped messages in full',
+    defaultEnabled: true,
+    kind: 'dom',
+    reloadOnDisable: true,
+  },
   {
     key: 'composeInNewWindow',
     label: 'Always compose in new window',
@@ -383,6 +392,7 @@ const removeSenderIcons = (): void => {
 const DOM_FEATURES: Partial<Record<FeatureKey, () => void>> = {
   moveAttachmentsToTop,
   showSenderIcons: addSenderIcons,
+  loadClippedMessages,
 }
 
 const runDomFeatures = (): void => {
@@ -453,7 +463,7 @@ const toggleFeature = (feature: Feature): void => {
   } else if (feature.key === 'showSenderIcons') {
     removeSenderIcons()
   } else if (feature.reloadOnDisable) {
-    // Moved attachments can't be cleanly put back in place.
+    // Moved attachments and loaded clipped messages can't be put back in place.
     location.reload()
     return
   }

@@ -19,11 +19,16 @@ Meru is an Electron wrapper around Gmail. Many of its Gmail options are really C
 | Always show trimmed content         | Off     | Expands quoted/trimmed text and removes the `•••` button                                            |
 | Move attachments to top             | Off     | Moves a message's attachments above its body                                                        |
 | Show sender icons                   | On      | Shows the sender domain's favicon next to each sender in the message list                           |
+| Load clipped messages in full       | On      | When Gmail clips a long message ("[Message clipped] View entire message"), loads the rest in place  |
 | Always compose in new window        | Off     | Clicking Compose opens a pop-out window (like Shift+click)                                          |
 | Always reply/forward in pop-out     | Off     | The header reply arrow and the Reply/Forward links open the reply in a new window instead of inline |
 | Warn about suspicious links         | On      | Before opening a link in an email, warns if it looks deceptive (see below)                          |
 
-CSS options take effect as soon as you toggle them. Turning off "Move attachments to top" reloads Gmail, because moved attachments can't be put back in place.
+CSS options take effect as soon as you toggle them. Turning off "Move attachments to top" or "Load clipped messages in full" reloads Gmail, because those changes can't be undone in place.
+
+## Clipped messages
+
+Gmail cuts off message bodies over about 102 KB and shows a "View entire message" link that opens the message in a new tab. With this option on, the script loads that full version in the background and puts it in place of the clipped body. Images behave as they do in the rest of the message: if Gmail is holding back external images for that sender, the rest of the message holds them back too. If loading fails, Gmail's own link is left in place.
 
 ## Suspicious link warnings
 
