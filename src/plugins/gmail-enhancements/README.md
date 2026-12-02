@@ -22,9 +22,14 @@ Meru is an Electron wrapper around Gmail. Many of its Gmail options are really C
 | Load clipped messages in full       | On      | When Gmail clips a long message ("[Message clipped] View entire message"), loads the rest in place  |
 | Always compose in new window        | Off     | Clicking Compose opens a pop-out window (like Shift+click)                                          |
 | Always reply/forward in pop-out     | Off     | The header reply arrow and the Reply/Forward links open the reply in a new window instead of inline |
+| Close compose window after sending  | On      | Closes a pop-out compose window once a sent message can no longer be undone (see below)             |
 | Warn about suspicious links         | On      | Before opening a link in an email, warns if it looks deceptive (see below)                          |
 
 CSS options take effect as soon as you toggle them. Turning off "Move attachments to top" or "Load clipped messages in full" reloads Gmail, because those changes can't be undone in place.
+
+## Closing the compose window after sending
+
+A pop-out compose window stays open after you send, showing Gmail's "Message sent" notice. With this option on, a bar at the top of the window says it will close, and the window closes as soon as Gmail's Undo link goes away, which happens when your Undo Send period (5–30 seconds, set in Gmail's settings) runs out. Click **Close now** to close it straight away, or **Keep open** to leave it. Clicking Undo cancels the close, so you can edit the message and send it again.
 
 ## Clipped messages
 

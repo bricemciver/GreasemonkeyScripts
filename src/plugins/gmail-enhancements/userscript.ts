@@ -15,6 +15,7 @@
 // breaking the page.
 
 import { loadClippedMessages } from './clipped-messages'
+import { CLOSE_AFTER_SEND_CSS, cancelCloseAfterSend, closeComposeAfterSend } from './close-after-send'
 import { clearTrustedDomains, getTrustedDomains, installLinkCheck, LINK_WARNING_CSS } from './link-warning'
 
 type FeatureKey =
@@ -31,6 +32,7 @@ type FeatureKey =
   | 'replyForwardInPopOut'
   | 'checkLinks'
   | 'loadClippedMessages'
+  | 'closeComposeAfterSend'
 
 interface Feature {
   key: FeatureKey
@@ -73,6 +75,12 @@ const FEATURES: Feature[] = [
     label: 'Always compose in new window',
     defaultEnabled: false,
     kind: 'event',
+  },
+  {
+    key: 'closeComposeAfterSend',
+    label: 'Close compose window after sending',
+    defaultEnabled: true,
+    kind: 'dom',
   },
   {
     key: 'replyForwardInPopOut',
@@ -393,6 +401,7 @@ const DOM_FEATURES: Partial<Record<FeatureKey, () => void>> = {
   moveAttachmentsToTop,
   showSenderIcons: addSenderIcons,
   loadClippedMessages,
+  closeComposeAfterSend,
 }
 
 const runDomFeatures = (): void => {
@@ -462,6 +471,8 @@ const toggleFeature = (feature: Feature): void => {
     runDomFeatures()
   } else if (feature.key === 'showSenderIcons') {
     removeSenderIcons()
+  } else if (feature.key === 'closeComposeAfterSend') {
+    cancelCloseAfterSend()
   } else if (feature.reloadOnDisable) {
     // Moved attachments and loaded clipped messages can't be put back in place.
     location.reload()
@@ -475,7 +486,7 @@ const toggleFeature = (feature: Feature): void => {
 // Start
 // ---------------------------------------------------------------------------
 
-GM_addStyle(CSS + LINK_WARNING_CSS)
+GM_addStyle(CSS + LINK_WARNING_CSS + CLOSE_AFTER_SEND_CSS)
 applyCssClasses()
 registerMenu()
 installLinkCheck(() => isEnabled('checkLinks'), registerMenu)
