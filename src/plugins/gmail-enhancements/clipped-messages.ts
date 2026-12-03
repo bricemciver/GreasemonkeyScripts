@@ -139,7 +139,15 @@ const loadFullBody = (url: URL, withImages: boolean): Promise<Element> => {
 const inlineImagesShown = (messageBody: Element): boolean =>
   [...messageBody.querySelectorAll('img')].some((img) => {
     const src = img.getAttribute('src')
-    return !!src && !src.startsWith('data:') && !src.includes('ssl.gstatic.com')
+    if (!src || src.startsWith('data:')) {
+      return false
+    }
+    try {
+      const hostname = new URL(src, location.href).hostname.toLowerCase()
+      return hostname !== 'ssl.gstatic.com' && !hostname.endsWith('.ssl.gstatic.com')
+    } catch {
+      return true
+    }
   })
 
 const loadClippedMessage = async (link: HTMLAnchorElement, url: URL): Promise<void> => {
