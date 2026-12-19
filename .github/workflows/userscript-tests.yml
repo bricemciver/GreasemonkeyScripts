@@ -1,0 +1,181 @@
+name: Userscript Browser Tests
+
+on:
+  # Weekly run against the live target sites, to catch site changes that break scripts
+  schedule:
+    - cron: '0 3 * * 0'
+
+  workflow_dispatch:
+    inputs:
+      scripts:
+        description: 'Regex of test names to run (leave empty for all)'
+        required: false
+        default: ''
+      include_live_tests:
+        description: 'Also run the tests against the live target sites'
+        required: false
+        type: boolean
+        default: false
+      include_auth_tests:
+        description: 'Include live-site tests for sites that require authentication'
+        required: false
+        type: boolean
+        default: false
+
+  # Offline smoke tests on changes to scripts or tests
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/userscript-tests.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/userscript-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  userscript-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Build userscripts
+        run: pnpm run build
+
+      - name: Run browser tests
+        run: |
+          if [ -n "$SCRIPTS" ]; then
+            echo "Testing: $SCRIPTS"
+            pnpm run test:e2e --grep="$SCRIPTS"
+          else
+            pnpm run test:e2e
+          fi
+        env:
+          SCRIPTS: ${{ github.event.inputs.scripts }}
+          CI: true
+          LIVE_SITE_TESTS: ${{ (github.event_name == 'schedule' || github.event.inputs.include_live_tests == 'true') && '1' || '0' }}
+          INCLUDE_AUTH_TESTS: ${{ github.event.inputs.include_auth_tests == 'true' && '1' || '0' }}
+
+      - name: Generate test summary
+        if: always()
+        run: |
+          {
+            echo "## Userscript Test Results"
+            echo ""
+            echo "Test run: ${RUN_URL}"
+            echo "Date: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo ""
+            if [ -f e2e-results/results.json ]; then
+              jq -r '.stats | "Passed: \(.expected) | Failed: \(.unexpected) | Flaky: \(.flaky) | Skipped: \(.skipped)"' e2e-results/results.json
+              echo ""
+              echo "### Failed tests"
+              echo ""
+              jq -r '[.. | objects | select(has("specs")) | .specs[] | select(.ok == false) | "- \(.title) (\(.file))"] | if length == 0 then "None" else .[] end' e2e-results/results.json
+            else
+              echo "No test results found (the run failed before the tests finished)."
+            fi
+          } > test-summary.md
+          cat test-summary.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: test-results-${{ github.run_id }}
+          path: |
+            test-summary.md
+            e2e-results/
+          retention-days: 30
+
+      - name: Check email configuration
+        id: email
+        if: always() && github.event_name != 'pull_request'
+        run: echo "configured=$([ -n "$SMTP_SERVER" ] && [ -n "$SMTP_USERNAME" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        env:
+          SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+
+      - name: Send email report
+        if: always() && steps.email.outputs.configured == 'true'
+        uses: dawidd6/action-send-mail@27bf7a883db6de205849f760badd38a1a3ce0dd0 # v24
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "${{ job.status == 'success' && '✅ Userscript Tests: All Passed' || '❌ Userscript Tests: Failures Detected' }}"
+          html_body: file://test-summary.md
+          convert_markdown: true
+          to: ${{ secrets.EMAIL_RECIPIENT }}
+          from: ${{ secrets.SMTP_USERNAME }}
+          attachments: e2e-results/results.json,e2e-results/results.xml
+
+      - name: Create or update issue on failure
+        if: failure() && github.event_name == 'schedule'
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('test-summary.md', 'utf8');
+
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'userscript-tests'
+            });
+
+            const existingIssue = issues.data.find(issue =>
+              issue.title.includes('Userscript Tests Failed')
+            );
+
+            if (existingIssue) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existingIssue.number,
+                body: body + '\n\n---\n\nUpdated: ' + new Date().toISOString()
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: 'Userscript Tests Failed - Website Structure Changes Detected',
+                body: body,
+                labels: ['userscript-tests', 'bug']
+              });
+            }

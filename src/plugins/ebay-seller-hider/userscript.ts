@@ -5,38 +5,36 @@ let feedbackMin = 95.0
 let hideSponsored = true
 let sponsorClass = ''
 
-const hideItem = (seller: HTMLElement): void => {
-  const itemRegExp = RegExp(/\((.*)\) (.*)%/).exec(seller.innerText)
-  if (itemRegExp) {
-    const [, reviews, feedback] = itemRegExp
-
-    const reviewsNum = Number.parseInt(reviews.replace(',', ''), 10)
-    const feedbackNum = Number.parseFloat(feedback)
-    let parent = seller.parentElement
-    while (parent && parent.tagName !== 'LI') {
-      parent = parent.parentElement
-    }
-    if (parent) {
-      parent.style.display =
-        (filterReviews && reviewsNum < reviewMin) || (filterFeedback && feedbackNum < feedbackMin)
-          ? 'none'
-          : 'list-item'
-      // don't bother looking for sponsored posts if already hidden
-      if (hideSponsored && parent.style.display === 'list-item') {
-        let hideSponsoredPost = false
-        const sponsoredSpan = Array.from(parent.querySelectorAll('span')).find(
-          (item) => item.textContent === 'Sponsored',
-        )
-        if (sponsoredSpan) {
-          const labelAttr = sponsoredSpan.parentElement?.parentElement?.getAttribute('aria-labelledBy')
-          if (labelAttr && labelAttr === sponsorClass) {
-            hideSponsoredPost = true
-          }
-        }
-        parent.style.display = hideSponsoredPost ? 'none' : 'list-item'
-      }
-    }
+const findListItem = (element: HTMLElement): HTMLElement | null => {
+  let parent = element.parentElement
+  while (parent && parent.tagName !== 'LI') {
+    parent = parent.parentElement
   }
+  return parent
+}
+
+const isSponsoredPost = (listItem: HTMLElement): boolean => {
+  const sponsoredSpan = Array.from(listItem.querySelectorAll('span')).find((item) => item.textContent === 'Sponsored')
+  const labelAttr = sponsoredSpan?.parentElement?.parentElement?.getAttribute('aria-labelledBy')
+  return !!labelAttr && labelAttr === sponsorClass
+}
+
+const hideItem = (seller: HTMLElement): void => {
+  const itemRegExp = /\(([\d,]+)\) ([\d.]+)%/.exec(seller.innerText)
+  if (!itemRegExp) {
+    return
+  }
+  const [, reviews, feedback] = itemRegExp
+  const reviewsNum = Number.parseInt(reviews.replaceAll(',', ''), 10)
+  const feedbackNum = Number.parseFloat(feedback)
+  const listItem = findListItem(seller)
+  if (!listItem) {
+    return
+  }
+  const hiddenBySeller = (filterReviews && reviewsNum < reviewMin) || (filterFeedback && feedbackNum < feedbackMin)
+  // don't bother looking for sponsored posts if already hidden
+  const hidden = hiddenBySeller || (hideSponsored && isSponsoredPost(listItem))
+  listItem.style.display = hidden ? 'none' : 'list-item'
 }
 
 const createHeader = (): HTMLDivElement => {

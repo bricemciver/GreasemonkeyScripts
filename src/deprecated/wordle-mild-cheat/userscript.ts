@@ -1,4 +1,4 @@
-import { getItemFromSessionStorage, setItemInSessionStorage } from "../../common/storageUtils"
+import { getItemFromSessionStorage, setItemInSessionStorage } from '../../common/storageUtils'
 
 const State = {
   correct: 0,

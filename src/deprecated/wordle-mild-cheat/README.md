@@ -1,5 +1,8 @@
 # Wordle Mild Cheat
 
+> [!WARNING]
+> **Deprecated (December 2026).** The NYT Wordle bundle no longer contains the word list in the form the script looks for, so it can't build its list of valid words. This script is no longer built, tested or released.
+
 A userscript that will show you all of the valid words that still exist based on your guesses
 
 ## What it does

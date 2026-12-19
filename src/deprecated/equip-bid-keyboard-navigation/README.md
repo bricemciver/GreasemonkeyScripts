@@ -1,5 +1,8 @@
 # Equip-Bid Keyboard Nav
 
+> [!WARNING]
+> **Deprecated (December 2026).** Equip-Bid redesigned their site and the script no longer matches it. This script is no longer built, tested or released.
+
 A userscript that uses Feedly-style navigation on Equip Bid auctions
 
 ## What it does
