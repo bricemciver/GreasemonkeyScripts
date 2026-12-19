@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from 'uuid'
-
 interface InitResponse {
   uploadUrl: string
   stkToken: string
@@ -47,7 +45,7 @@ let cachedCsrfToken: string | null = null
 
 // Helper to check HTTP status and throw on error
 const HTTP_OK = 200
-const ensureStatus = (response: Tampermonkey.Response<unknown>, expectedStatus: number = HTTP_OK): void => {
+const ensureStatus = (response: { status: number }, expectedStatus: number = HTTP_OK): void => {
   if (response.status !== expectedStatus) {
     throw new Error(`Request returned status ${response.status}`)
   }
@@ -335,7 +333,7 @@ const sendToKindle = async (
     fileSize: contentLength,
     forceConvert: 'false',
     inputFileName: filename,
-    batchId: uuidv4(),
+    batchId: crypto.randomUUID(),
   }
 
   log('Sending final send request (/sendtokindle/send-v2)')
