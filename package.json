@@ -11,7 +11,8 @@
   "type": "module",
   "scripts": {
     "build": "tsx src/build.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
@@ -35,7 +36,7 @@
     "zx": "^8.8.5"
   },
   "simple-git-hooks": {
-    "pre-commit": "npx lint-staged"
+    "pre-commit": "pnpm exec lint-staged"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,css,vue}": [

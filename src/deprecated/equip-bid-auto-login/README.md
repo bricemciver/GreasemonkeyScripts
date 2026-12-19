@@ -1,5 +1,8 @@
 # Equip-Bid Auto Login
 
+> [!WARNING]
+> **Deprecated (December 2026).** Equip-Bid redesigned their site and the script no longer matches it. This script is no longer built, tested or released.
+
 A userscript that keeps you logged into equip-bid.com by re-submitting your saved credentials whenever your session expires.
 
 ## What it does
