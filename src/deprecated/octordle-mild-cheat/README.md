@@ -1,5 +1,8 @@
 # Octordle Mild Cheat
 
+> [!WARNING]
+> **Deprecated (December 2026).** Octordle moved from britannica.com to merriam-webster.com, so the script's `@match` no longer covers the game. This script is no longer built, tested or released.
+
 A userscript that gives you hints for each game board based on valid remaining words
 
 ## What it does

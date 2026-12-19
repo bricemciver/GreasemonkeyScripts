@@ -88,26 +88,10 @@ export const testCases: TestCase[] = [
   // ============================================================
 
   {
-    name: 'Wordle - Mild Cheat',
-    scriptName: 'wordle-mild-cheat',
-    targetUrl: 'https://www.nytimes.com/games/wordle/index.html',
-    expectedSelectors: ['[data-testid="wordle-cheat"]', '#wordle-cheat', '.wordle-helper'],
-    blocksAutomation: false,
-  },
-
-  {
     name: 'Quordle - Mild Cheat',
     scriptName: 'quordle-mild-cheat',
     targetUrl: 'https://www.merriam-webster.com/games/quordle',
     expectedSelectors: ['[data-testid="quordle-cheat"]', '#quordle-cheat', '.quordle-helper'],
-    blocksAutomation: false,
-  },
-
-  {
-    name: 'Octordle - Mild Cheat',
-    scriptName: 'octordle-mild-cheat',
-    targetUrl: 'https://www.britannica.com/games/octordle',
-    expectedSelectors: ['[data-testid="octordle-cheat"]', '#octordle-cheat', '.octordle-helper'],
     blocksAutomation: false,
   },
 
@@ -168,25 +152,6 @@ export const testCases: TestCase[] = [
     name: 'ThisIsWhyImBroke Menu Fix',
     scriptName: 'thisiswhyimbroke-menu-fix',
     targetUrl: 'https://www.thisiswhyimbroke.com/',
-    blocksAutomation: false,
-  },
-
-  // ============================================================
-  // EQUIP-BID
-  // ============================================================
-
-  {
-    name: 'Equip-Bid Keyboard Navigation',
-    scriptName: 'equip-bid-keyboard-navigation',
-    targetUrl: 'https://www.equip-bid.com/',
-    blocksAutomation: false,
-  },
-
-  {
-    name: 'Equip-Bid Auto Login',
-    scriptName: 'equip-bid-auto-login',
-    targetUrl: 'https://www.equip-bid.com/',
-    requiresAuth: true,
     blocksAutomation: false,
   },
 

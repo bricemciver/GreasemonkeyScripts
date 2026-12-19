@@ -10,7 +10,6 @@ Parent project to hold all my Greasemonkey scripts
   - [Ancestry](#ancestry)
   - [Breeze](#breeze)
   - [eBay](#ebay)
-  - [Equip-Bid](#equip-bid)
   - [Facebook](#facebook)
   - [Gutenberg](#gutenberg)
   - [Lichess](#lichess)
@@ -18,6 +17,7 @@ Parent project to hold all my Greasemonkey scripts
   - [Pastebin Tools](#pastebin-tools)
   - [ThisIsWhyImBroke](#thisiswhyimbroke)
   - [Word Games](#word-games)
+- [DEPRECATED](#deprecated)
 - [DEVELOPMENT](#development)
 - [SEE ALSO](#see-also)
 
@@ -54,10 +54,6 @@ aren't ready for release and which may not even compile.
 
 - [eBay Seller Hider](https://greasyfork.org/en/scripts/468324-ebay-seller-hider 'Homepage') - Hide items from low/poor feedback eBay sellers and sponsored items
 
-## Equip-Bid
-
-- [Equip-Bid Keyboard Nav](https://greasyfork.org/en/scripts/468327-equip-bid-keyboard-nav 'Homepage') - Use Feedly-style navigation on Equip Bid auctions
-
 ## Facebook
 
 - [Facebook Hide Marketplace Deals](https://greasyfork.org/en/scripts/468331-facebook-hide-marketplace-deals 'Homepage') - Hide the sponsored deals that show up in marketplace searches
@@ -84,9 +80,17 @@ aren't ready for release and which may not even compile.
 
 ## Word Games
 
-- [Wordle Mild Cheat](https://greasyfork.org/en/scripts/468335-wordle-mild-cheat 'Homepage') - Show all valid words that still exist based on your guesses
 - [Quordle Mild Cheat](https://greasyfork.org/en/scripts/468336-quordle-mild-cheat 'Homepage') - Get hints based on the words you've already tried
-- [Octordle Mild Cheat](https://greasyfork.org/en/scripts/468337-octordle-mild-cheat 'Homepage') - Give you hints for each game board based on valid remaining words
+
+# DEPRECATED
+
+These scripts no longer work with their target sites and are no longer built or released. Their
+source is in [`src/deprecated/`](src/deprecated/).
+
+- [Equip-Bid Keyboard Nav](https://greasyfork.org/en/scripts/468327-equip-bid-keyboard-nav 'Homepage') - Equip-Bid redesigned their site
+- Equip-Bid Auto Login - Equip-Bid redesigned their site
+- [Wordle Mild Cheat](https://greasyfork.org/en/scripts/468335-wordle-mild-cheat 'Homepage') - The NYT bundle no longer contains the word list in the form the script expects
+- [Octordle Mild Cheat](https://greasyfork.org/en/scripts/468337-octordle-mild-cheat 'Homepage') - Octordle moved from britannica.com to merriam-webster.com
 
 # Development
 
@@ -109,6 +113,7 @@ pnpm run build
 ## Folder Structure
 
 - `src/plugins/` – Individual userscript plugins
+- `src/deprecated/` – Retired plugins, kept for reference (not built)
 - `src/build.ts` – Build scripts
 - `dist/` – Compiled output (not tracked in git)
 
