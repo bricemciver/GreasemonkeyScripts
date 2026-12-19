@@ -17,7 +17,7 @@
   "dependencies": {
     "cheerio": "^1.2.0",
     "chessops": "^0.15.0",
-    "uuid": "^13.0.1"
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
