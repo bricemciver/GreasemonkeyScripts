@@ -9,14 +9,14 @@ const findAndRemoveSponsoredItems = () => {
 
   for (let i = 0; i < sponsoredItems.snapshotLength; i++) {
     const node = sponsoredItems.snapshotItem(i)
-    if (node && node.nodeType === Node.ELEMENT_NODE) {
+    if (node?.nodeType === Node.ELEMENT_NODE) {
       // get the parent with a non-empty data-asin attribute
       let parent: HTMLElement = node as HTMLElement
-      while (parent && !parent.hasAttribute('data-asin') && parent.parentElement) {
+      while (parent && parent.dataset.asin === undefined && parent.parentElement) {
         parent = parent.parentElement
       }
       // hide the parent if it has a non-empty data-asin attribute
-      if (parent?.hasAttribute('data-asin')) {
+      if (parent?.dataset.asin !== undefined) {
         parent.style.display = 'none'
       }
     }

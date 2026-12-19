@@ -78,7 +78,7 @@ export function listUserscripts(distDir: string = DIST_DIR): Userscript[] {
  */
 export function matchPatternToRegExp(pattern: string): string {
   const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, String.raw`\$&`)
-  return '^' + escaped.replace(/^\*:\/\//, 'https?://').replace(/\*/g, '.*') + '$'
+  return '^' + escaped.replace(/^\*:\/\//, 'https?://').replaceAll('*', '.*') + '$'
 }
 
 /**
@@ -92,7 +92,7 @@ export function urlForMatchPattern(pattern: string): string {
   }
   const scheme = m[1] === '*' ? 'https' : m[1]
   const host = m[2].replace(/^\*\./, 'www.').replace(/^\*$/, 'example.com')
-  const pathPart = (m[3] ?? '/').replace(/\*/g, '')
+  const pathPart = (m[3] ?? '/').replaceAll('*', '')
   return `${scheme}://${host}${pathPart}`
 }
 
@@ -170,6 +170,6 @@ export function collectPageErrors(page: Page, onlyFrom?: string): string[] {
 /**
  * Whether the injected userscript has run in the page.
  */
-export async function userscriptRan(page: Page): Promise<boolean> {
+export function userscriptRan(page: Page): Promise<boolean> {
   return page.evaluate(() => (window as unknown as { __userscriptRan?: boolean }).__userscriptRan === true)
 }

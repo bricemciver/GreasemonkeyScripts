@@ -3,7 +3,7 @@ import { build } from 'vite'
 import monkey from 'vite-plugin-monkey'
 import { version } from '../package.json'
 import { bundleRequire } from 'bundle-require'
-import path from 'path'
+import path from 'node:path'
 import chokidar from 'chokidar'
 
 const isWatchMode = process.argv.includes('--watch') || process.argv.includes('-w')
@@ -43,7 +43,7 @@ async function buildScripts() {
   }
 }
 
-buildScripts()
+await buildScripts()
 if (isWatchMode) {
   console.log(chalk.blue('Watching for file changes...'))
   chokidar.watch(path.resolve('./src')).on('change', async () => {

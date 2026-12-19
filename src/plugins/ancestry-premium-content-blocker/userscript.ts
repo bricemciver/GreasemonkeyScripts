@@ -162,12 +162,12 @@ const processNode = (node: Node): void => {
 
     // Check if the node itself is a link
     if (element.tagName === 'A') {
-      checkLink(element as HTMLAnchorElement)
+      checkLink(element as HTMLAnchorElement).catch(console.error)
     }
     // Check for links within the node
     const links = element.querySelectorAll('a[href]')
     for (const link of links) {
-      checkLink(link as HTMLAnchorElement)
+      checkLink(link as HTMLAnchorElement).catch(console.error)
     }
   }
 }
@@ -195,4 +195,4 @@ const init = async (): Promise<void> => {
   })
 }
 
-init()
+init().catch(console.error)

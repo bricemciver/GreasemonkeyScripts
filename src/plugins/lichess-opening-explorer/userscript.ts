@@ -16,7 +16,9 @@ interface ChessDBResult {
 
 // Lichess rotates the custom element names of its move list between builds
 // (rm6/kwdb -> i5d/z7yx), so locate the list by content instead of by tag.
-const SAN_RE = /^(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=?[QRBN])?)[+#]?[!?]{0,2}$/
+const CASTLING_RE = /^O-O(?:-O)?[+#]?[!?]{0,2}$/
+const PIECE_MOVE_RE = /^[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=?[QRBN])?[+#]?[!?]{0,2}$/
+const isSan = (text: string): boolean => CASTLING_RE.test(text) || PIECE_MOVE_RE.test(text)
 
 interface MoveEntry {
   el: Element
@@ -38,7 +40,7 @@ const sanOf = (el: Element): string | null => {
     if (!san) return null
     text = san.textContent?.trim() ?? ''
   }
-  return SAN_RE.test(text) ? text : null
+  return isSan(text) ? text : null
 }
 
 const entriesIn = (parent: Element): MoveEntry[] => {

@@ -121,8 +121,9 @@ const privateBinReplace = () => {
               decryptedText = decryptedText.replace(line, `<a href="${trimmedText}">${trimmedText}</a>`)
               modified = true
             }
-          } catch (_error) {
+          } catch (error) {
             // If an error occurs during decoding, show it in an alert message
+            console.error(error)
             alert(`Unable to decode the string: ${line}`)
           }
         } else if (line.startsWith('`') && line.endsWith('`')) {
@@ -141,8 +142,9 @@ const privateBinReplace = () => {
                 decryptedText = decryptedText.replace(line, `<a href="${trimmedText}">${trimmedText}</a>`)
                 modified = true
               }
-            } catch (_error) {
+            } catch (error) {
               // If an error occurs during decoding, show it in an alert message
+              console.error(error)
               alert(`Unable to decode the string: ${textInsideBackticks}`)
             }
           }
@@ -164,11 +166,11 @@ const privateBinReplace = () => {
 
 // Different script for different pastebins
 const currentUrl = window.location.href
-const rentryOrSnowbinRegex = /^(https?:\/\/(?:rentry\.co|rentry\.org|pastes\.fmhy\.net)\/[\w\W]+)/
+const rentryOrSnowbinRegex = /^(https?:\/\/(?:rentry\.co|rentry\.org|pastes\.fmhy\.net)\/.+)/
 const FMHYmainBase64PageRegex = /^https:\/\/rentry\.(?:co|org)\/fmhybase64(?:#.*)?/i
 const fmhyBase64RawRentryPageRegex = /^https:\/\/rentry\.(co|org)\/FMHYBase64\/raw$/i
 const privatebinDomainsRegex =
-  /^(https?:\/\/(?:bin\.disroot\.org|privatebin\.net|textbin\.xyz|bin\.idrix\.fr|privatebin\.rinuploads\.org)\/[\w\W]+)/
+  /^(https?:\/\/(?:bin\.disroot\.org|privatebin\.net|textbin\.xyz|bin\.idrix\.fr|privatebin\.rinuploads\.org)\/.+)/
 const pastebinComRegex = /^https:\/\/pastebin\.com\/.*/
 
 const main = () => {

@@ -1,4 +1,4 @@
-import { getItemFromSessionStorage, setItemInSessionStorage } from "../../common/storageUtils"
+import { getItemFromSessionStorage, setItemInSessionStorage } from '../../common/storageUtils'
 
 type ProcessedCell = {
   letter: string
@@ -26,12 +26,12 @@ export const findAllowedWords = () => {
         onload(response) {
           const text = response.responseText
           // get wordBank words
-          const wordBankMatches = RegExp(wordBankRegEx).exec(text)
+          const wordBankMatches = wordBankRegEx.exec(text)
           if (wordBankMatches && wordBankMatches.length > 1) {
             wordBankWords.push(...wordBankMatches[1].split(' '))
           }
           // get allowed words
-          const allowedMatches = RegExp(allowedRegEx).exec(text)
+          const allowedMatches = allowedRegEx.exec(text)
           if (allowedMatches && allowedMatches.length > 1) {
             allowedWords.push(...allowedMatches[1].split(' '))
           }
@@ -65,7 +65,7 @@ const createBoardList = (wordList: HTMLElement, board: string[], title: string) 
   for (const word of board) {
     const listItem = document.createElement('li')
     listItem.textContent = word
-    if (wordBankWords.some((item) => item === word)) {
+    if (wordBankWords.includes(word)) {
       listItem.classList.add('font-bold')
     }
     list.appendChild(listItem)
@@ -191,7 +191,7 @@ const cellRegEx = /'(\w+)' \(letter (\d+)\) is (in a different spot|correct|inco
 const processCell = (element: HTMLDivElement): ProcessedCell | null => {
   const label = element.ariaLabel
   if (label) {
-    const match = RegExp(cellRegEx).exec(label)
+    const match = cellRegEx.exec(label)
     if (match && match.length > 3) {
       const letter = match[1]
       const position = Number.parseInt(match[2], 10)
@@ -261,14 +261,14 @@ const processGameBoard = (boardState: ProcessedCell[]) => {
       tempWordList = tempWordList.filter(
         (word) =>
           word.charAt(item.position - 1).toUpperCase() !== item.letter.toUpperCase() &&
-          word.indexOf(item.letter.toUpperCase()) !== -1,
+          word.includes(item.letter.toUpperCase()),
       )
     } else if (
       item.status === 'none' &&
       !boardState.some(({ letter, status }) => (status === 'correct' || status === 'diff') && letter === item.letter)
     ) {
       // need to be careful here, only remove 'none' if it wasn't previously 'correct' or 'diff' (since it could be a second occurance)
-      tempWordList = tempWordList.filter((word) => word.indexOf(item.letter.toUpperCase()) === -1)
+      tempWordList = tempWordList.filter((word) => !word.includes(item.letter.toUpperCase()))
     } else if (
       item.status === 'none' &&
       boardState.some(({ letter, status }) => (status === 'correct' || status === 'diff') && letter === item.letter)
