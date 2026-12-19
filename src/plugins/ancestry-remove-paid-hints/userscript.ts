@@ -1,4 +1,4 @@
-const familyTreeSources = [62476, 9289, 1030, 1006]
+const familyTreeSources = new Set([62476, 9289, 1030, 1006])
 
 const handleOfferPage = (db: IDBDatabase, link: Location) => {
   // extract dbid
@@ -103,7 +103,7 @@ const evalLink = (db: IDBDatabase, link: HTMLAnchorElement): void => {
                     const denyRegex = /offers\/join/
                     const denyMatch = denyRegex.exec(location)
                     const putOS = db.transaction('collections_os', 'readwrite').objectStore('collections_os')
-                    const isTree = familyTreeSources.includes(dbid)
+                    const isTree = familyTreeSources.has(dbid)
                     if (denyMatch) {
                       // if match, add to paid collection database
                       putOS.add({
