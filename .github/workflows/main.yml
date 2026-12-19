@@ -16,15 +16,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: 24
-          cache: 'pnpm'
+          persist-credentials: false
+
+      # Node.js and pnpm versions come from mise.toml; the linting tools there aren't needed here.
+      # No caching in the release job, so a poisoned cache can't end up in a published release.
+      - name: Setup Node.js and pnpm
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: node pnpm
+          cache: false
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
@@ -42,10 +43,8 @@ jobs:
 
       - name: Create Release
         if: steps.check.outputs.changed == 'true'
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
-        with:
-          tag_name: 'v${{ steps.check.outputs.version }}'
-          name: 'v${{ steps.check.outputs.version }}'
-          draft: false
-          prerelease: false
-          files: dist/*.user.js
+        run: gh release create "v${VERSION}" dist/*.user.js --title "v${VERSION}" --notes "" --target "${GITHUB_SHA}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.check.outputs.version }}

@@ -433,7 +433,7 @@ const scheduleDomFeatures = (): void => {
 // Menu
 // ---------------------------------------------------------------------------
 
-let menuIds: number[] = []
+let menuIds: (string | number)[] = []
 
 // Re-registers every item so the ✅/⬜ state stays current. Unregistering first
 // keeps managers that don't support updating an item by `id` (e.g. Violentmonkey)

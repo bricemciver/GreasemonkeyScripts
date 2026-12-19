@@ -40,8 +40,14 @@ const clearCredentials = (): void => {
   GM_deleteValue(PASSWORD_KEY)
 }
 
+// The cookie fields isLoggedIn inspects (a subset of what GM_cookie.list returns).
+interface SessionCookie {
+  session: boolean
+  expirationDate?: number
+}
+
 // Resolve the current login session cookie (or undefined if there isn't one).
-const getSessionCookie = (): Promise<Tampermonkey.Cookie | undefined> =>
+const getSessionCookie = (): Promise<SessionCookie | undefined> =>
   new Promise((resolve) => {
     GM_cookie.list({ name: SESSION_COOKIE }, (cookies, error) => {
       if (error || !cookies || cookies.length === 0) {
@@ -55,7 +61,7 @@ const getSessionCookie = (): Promise<Tampermonkey.Cookie | undefined> =>
 // We are logged in only when the cookie exists AND is persistent with a future
 // expiry. A deleted cookie is absent; an anonymous/session cookie has no future
 // expirationDate. expirationDate is in seconds since the Unix epoch.
-const isLoggedIn = (cookie: Tampermonkey.Cookie | undefined): boolean => {
+const isLoggedIn = (cookie: SessionCookie | undefined): boolean => {
   if (!cookie || cookie.session || !cookie.expirationDate) {
     return false
   }

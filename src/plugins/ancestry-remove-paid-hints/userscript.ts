@@ -95,8 +95,7 @@ const evalLink = (db: IDBDatabase, link: HTMLAnchorElement): void => {
               method: 'GET',
               url: link.href,
               onreadystatechange(response) {
-                if (response.readyState === Tampermonkey.ReadyState.HeadersReceived) {
-                  // HeadersReceived
+                if (response.readyState === XMLHttpRequest.HEADERS_RECEIVED) {
                   const location = response.finalUrl
                   if (location) {
                     // find out if this is a paid link

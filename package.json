@@ -5,9 +5,6 @@
   "description": "My collection of GreaseMonkey scripts",
   "license": "ISC",
   "author": "Brice McIver",
-  "workspaces": [
-    "packages/*"
-  ],
   "type": "module",
   "scripts": {
     "build": "tsx src/build.ts",
@@ -15,25 +12,20 @@
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
   },
   "dependencies": {
-    "cheerio": "^1.2.0",
-    "chessops": "^0.15.0",
-    "uuid": "^13.0.1"
+    "chessops": "^0.15.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
-    "@types/node": "^22.19.19",
-    "@types/tampermonkey": "^5.0.4",
-    "bundle-require": "^5.1.0",
+    "@types/node": "^24.19.5",
     "chokidar": "^5.0.0",
     "lint-staged": "^16.4.0",
-    "prettier": "^3.8.1",
+    "prettier": "^3.10.3",
     "simple-git-hooks": "^2.13.1",
-    "tsx": "^4.21.0",
-    "typescript": "^5.8.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
     "vite": "^8.0.16",
-    "vite-plugin-monkey": "^8.0.6",
-    "vitest": "^5.0.5",
-    "zx": "^8.8.5"
+    "vite-plugin-monkey": "^8.1.1",
+    "vitest": "^5.0.5"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged"
@@ -52,11 +44,5 @@
     "tabWidth": 2,
     "trailingComma": "all"
   },
-  "packageManager": "pnpm@10.15.1",
-  "pnpm": {
-    "overrides": {
-      "minimatch@<3.1.4": ">=3.1.4",
-      "esbuild@<0.28.1": ">=0.28.1"
-    }
-  }
+  "packageManager": "pnpm@11.5.2"
 }
