@@ -103,7 +103,7 @@ const isEnabled = (key: FeatureKey): boolean => enabled.get(key) === true
 // CSS features
 // ---------------------------------------------------------------------------
 
-const CSS = `
+const CSS = String.raw`
 html.gme-hideGmailLogo header div:has(> div > a[href="#inbox"] > img) {
   display: none !important;
 }
@@ -121,7 +121,7 @@ html.gme-hideUpgradeButton span:has(> div > div > div > div > div[data-action-be
   display: none !important;
 }
 
-html.gme-hideOutOfOfficeBanner #\\:7 {
+html.gme-hideOutOfOfficeBanner #\:7 {
   display: none !important;
 }
 

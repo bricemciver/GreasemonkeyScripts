@@ -91,7 +91,7 @@ const getCsrfToken = async (): Promise<string> => {
     return cachedCsrfToken
   }
 
-  const excerpt = (html.substring(0, 1000) || '').split(/\s+/).join(' ')
+  const excerpt = (html.substring(0, 1000) || '').replaceAll(/\s+/g, ' ')
   log('Warning: Could not find CSRF token in Amazon page excerpt:', excerpt)
   throw new Error('CSRF_NOT_FOUND')
 }
@@ -485,10 +485,12 @@ const addSendToKindleButton = () => {
     e.preventDefault()
     button.disabled = true
     button.textContent = '⏳ Sending...'
-    sendEpubToKindle().finally(() => {
-      button.disabled = false
-      button.textContent = '📧 Send to Kindle'
-    })
+    sendEpubToKindle()
+      .catch(console.error)
+      .finally(() => {
+        button.disabled = false
+        button.textContent = '📧 Send to Kindle'
+      })
   })
 
   buttonContainer.appendChild(button)

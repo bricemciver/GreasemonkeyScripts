@@ -142,12 +142,21 @@ const looksLikeFileName = (token: string): boolean => {
   return match !== null && FILE_EXTENSIONS.has(match[1].toLowerCase())
 }
 
+const LEADING_PUNCTUATION = `<([{"'“‘`
+const TRAILING_PUNCTUATION = `>)]}"'”’.,;:!`
+
+/** Strips brackets, quotes and sentence punctuation wrapped around a token, without a backtracking regex. */
+const stripWrappingPunctuation = (token: string): string => {
+  let start = 0
+  let end = token.length
+  while (start < end && LEADING_PUNCTUATION.includes(token[start])) start++
+  while (end > start && TRAILING_PUNCTUATION.includes(token[end - 1])) end--
+  return token.slice(start, end)
+}
+
 /** The host a link's visible text claims to go to, or null when the text isn't a URL. */
 export const hostShownInText = (text: string): string | null => {
-  const token = text
-    .trim()
-    .replace(/^[<([{"'“‘]+|[>)\]}"'”’.,;:!]+$/g, '')
-    .trim()
+  const token = stripWrappingPunctuation(text.trim()).trim()
   if (!token || /\s/.test(token) || token.includes('@') || !URL_LIKE_TEXT.test(token) || looksLikeFileName(token)) {
     return null
   }

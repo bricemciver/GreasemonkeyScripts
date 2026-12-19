@@ -3,7 +3,7 @@ const familyTreeSources = [62476, 9289, 1030, 1006]
 const handleOfferPage = (db: IDBDatabase, link: Location) => {
   // extract dbid
   const dbidRegex = /[?&]dbid=(\d+)/
-  const dbidMatch = RegExp(dbidRegex).exec(link.href)
+  const dbidMatch = dbidRegex.exec(link.href)
   if (dbidMatch) {
     const dbid = Number.parseInt(dbidMatch[1], 10)
     // since we're on the offer page, we know it's paid
@@ -76,10 +76,10 @@ const evalLink = (db: IDBDatabase, link: HTMLAnchorElement): void => {
   const linkText = link.textContent
   if (linkText) {
     // Skip review button links
-    if (linkText !== 'Review' && linkText.indexOf('\t') === -1 && linkText.indexOf('\n') === -1) {
+    if (linkText !== 'Review' && !linkText.includes('\t') && !linkText.includes('\n')) {
       // extract dbid
       const dbidRegex = /[?&]dbid=(\d+)/
-      const dbidMatch = RegExp(dbidRegex).exec(link.href)
+      const dbidMatch = dbidRegex.exec(link.href)
       if (dbidMatch) {
         const dbid = Number.parseInt(dbidMatch[1], 10)
 
@@ -101,9 +101,9 @@ const evalLink = (db: IDBDatabase, link: HTMLAnchorElement): void => {
                   if (location) {
                     // find out if this is a paid link
                     const denyRegex = /offers\/join/
-                    const denyMatch = RegExp(denyRegex).exec(location)
+                    const denyMatch = denyRegex.exec(location)
                     const putOS = db.transaction('collections_os', 'readwrite').objectStore('collections_os')
-                    const isTree = familyTreeSources.indexOf(dbid) !== -1
+                    const isTree = familyTreeSources.includes(dbid)
                     if (denyMatch) {
                       // if match, add to paid collection database
                       putOS.add({
@@ -147,7 +147,7 @@ const evalLink = (db: IDBDatabase, link: HTMLAnchorElement): void => {
             const section = link.closest('section')
             if (li) {
               li.remove()
-              if (section && section.querySelectorAll("li[role='group']").length === 1) {
+              if (section?.querySelectorAll("li[role='group']").length === 1) {
                 section.remove()
               }
             }
@@ -173,7 +173,7 @@ const scanHints = (db: IDBDatabase, element: Element): void => {
     const section = link.closest('section')
     if (li) {
       li.remove()
-      if (section && section.querySelectorAll("li[role='group']").length === 1) {
+      if (section?.querySelectorAll("li[role='group']").length === 1) {
         section.remove()
       }
     }
@@ -192,7 +192,7 @@ const mutationObserverSetup = (db: IDBDatabase): void => {
           const element = addedNode as Element
           if (
             element.innerHTML &&
-            (element.innerHTML.indexOf('sse.dll') !== -1 || element.innerHTML.indexOf('/family-tree/tree/') !== -1)
+            (element.innerHTML.includes('sse.dll') || element.innerHTML.includes('/family-tree/tree/'))
           ) {
             scanHints(db, element)
           }
@@ -212,11 +212,11 @@ const main = async (): Promise<void> => {
   const db = await initDB()
   if (db instanceof IDBDatabase) {
     // see if we're on offer page and handle it
-    if (window.location.href.indexOf('offers/join') !== -1) {
+    if (window.location.href.includes('offers/join')) {
       handleOfferPage(db, window.location)
     } else {
       mutationObserverSetup(db)
     }
   }
 }
-main()
+main().catch(console.error)
