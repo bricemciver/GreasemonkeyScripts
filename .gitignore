@@ -1,4 +1,6 @@
 .scannerwork/
 .vscode/
+.claude/
 node_modules/
 dist/
+e2e-results/

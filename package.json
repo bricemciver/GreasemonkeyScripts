@@ -11,7 +11,8 @@
   "type": "module",
   "scripts": {
     "build": "tsx src/build.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
