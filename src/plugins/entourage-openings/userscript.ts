@@ -7,7 +7,7 @@ import {
   openInPage,
 } from './booking-site'
 import { addDays, groupByTime, matchingServices, toIsoDate } from './openings'
-import type { CheckedService, LookupResult, Service, ServiceType, Slot } from './openings'
+import type { CheckedService, LookupResult, Service, ServiceType, Slot, TimeGroup } from './openings'
 import { PANEL_CSS, PANEL_HTML } from './panel-markup'
 
 const TICKED_KEY = 'entourage-openings-ticked'
@@ -185,6 +185,26 @@ const init = (): void => {
 
   // ── Openings ─────────────────────────────────────────────────────────────
 
+  const renderOpening = (type: ServiceType, service: Service, slots: Slot[], isoDate: string): HTMLElement => {
+    const stylists = slots.map((slot) => slot.who).filter(Boolean)
+    return el('button', {
+      type: 'button',
+      textContent: service.name,
+      title: stylists.join(', '),
+      onclick: () => void chooseOpening(type, service, isoDate, slots[0]),
+    })
+  }
+
+  const renderTimeRow = ({ time, types }: TimeGroup, isoDate: string): HTMLElement => {
+    const groups = types.map(({ type, services }) =>
+      el('div', { className: 'group' }, [
+        el('span', { textContent: type.name }),
+        ...services.map(({ service, slots }) => renderOpening(type, service, slots, isoDate)),
+      ]),
+    )
+    return el('div', { className: 'row' }, [el('div', { className: 'time', textContent: time }), el('div', {}, groups)])
+  }
+
   const renderOpenings = (): void => {
     const isoDate = dateInput.value
     const wanted = tickedServices()
@@ -197,31 +217,7 @@ const init = (): void => {
       else checked.push({ type, service, slots: result.slots })
     }
 
-    const rows: HTMLElement[] = groupByTime(checked).map(({ time, types }) =>
-      el('div', { className: 'row' }, [
-        el('div', { className: 'time', textContent: time }),
-        el(
-          'div',
-          {},
-          types.map(({ type, services }) =>
-            el('div', { className: 'group' }, [
-              el('span', { textContent: type.name }),
-              ...services.map(({ service, slots }) =>
-                el('button', {
-                  type: 'button',
-                  textContent: service.name,
-                  title: slots
-                    .map((slot) => slot.who)
-                    .filter(Boolean)
-                    .join(', '),
-                  onclick: () => void chooseOpening(type, service, isoDate, slots[0]),
-                }),
-              ),
-            ]),
-          ),
-        ),
-      ]),
-    )
+    const rows: HTMLElement[] = groupByTime(checked).map((group) => renderTimeRow(group, isoDate))
     if (!rows.length && checked.length) {
       const done = checked.length + failed.length === wanted.length
       const message = done ? 'No online openings on this date for the ticked services.' : 'No openings found so far.'
@@ -245,7 +241,8 @@ const init = (): void => {
     for (let todo = unchecked(isoDate); todo.length && !stopRequested; todo = unchecked(isoDate)) {
       const [{ type, service }] = todo
       const minutesLeft = Math.max(1, Math.round((((Date.now() - started) / (done || 1)) * todo.length) / 60_000))
-      setStatus(`Checking ${service.name} (${todo.length} to go).${done ? ` About ${minutesLeft} min left.` : ''}`)
+      const estimate = done ? ` About ${minutesLeft} min left.` : ''
+      setStatus(`Checking ${service.name} (${todo.length} to go).${estimate}`)
       results.set(resultKey(isoDate, service), await lookUpOpenings(type, service, isoDate, done === 0))
       done++
       renderOpenings()

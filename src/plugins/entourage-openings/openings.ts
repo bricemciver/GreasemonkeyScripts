@@ -93,8 +93,8 @@ export const parseShownDate = (text: string): string | null => {
 }
 
 export const parseSlot = (optionText: string): Slot | null => {
-  const text = optionText.trim()
-  const match = /^(\d+:\d+\s*[AP]M)(?:\s+with\s+(.*))?$/i.exec(text)
+  const text = optionText.trim().replace(/\s+/g, ' ')
+  const match = /^(\d{1,2}:\d{2} ?[AP]M)(?: with (.*))?$/i.exec(text)
   return match ? { text, time: match[1], who: match[2] ?? '' } : null
 }
 
@@ -120,11 +120,20 @@ export const groupByTime = (checked: CheckedService[]): TimeGroup[] => {
   for (const { type, service, slots } of checked) {
     for (const slot of slots) {
       let group = groups.get(slot.time)
-      if (!group) groups.set(slot.time, (group = { time: slot.time, types: [] }))
+      if (!group) {
+        group = { time: slot.time, types: [] }
+        groups.set(slot.time, group)
+      }
       let byType = group.types.find((entry) => entry.type === type)
-      if (!byType) group.types.push((byType = { type, services: [] }))
+      if (!byType) {
+        byType = { type, services: [] }
+        group.types.push(byType)
+      }
       let byService = byType.services.find((entry) => entry.service === service)
-      if (!byService) byType.services.push((byService = { service, slots: [] }))
+      if (!byService) {
+        byService = { service, slots: [] }
+        byType.services.push(byService)
+      }
       byService.slots.push(slot)
     }
   }

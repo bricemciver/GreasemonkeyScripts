@@ -69,6 +69,10 @@ describe('parseSlot', () => {
     expect(parseSlot('9:30 AM')?.who).toBe('')
   })
 
+  it('collapses extra whitespace', () => {
+    expect(parseSlot('6:00 PM  with\n Hayden G')?.text).toBe('6:00 PM with Hayden G')
+  })
+
   it('ignores other options', () => {
     expect(parseSlot('No times available')).toBeNull()
   })
