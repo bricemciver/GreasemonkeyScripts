@@ -1,12 +1,12 @@
-import type { MonkeyUserScript } from 'vite-plugin-monkey'
-export function manifest(): MonkeyUserScript {
+import type { Userscript } from 'vite-plugin-monkey'
+export function manifest(): Userscript {
   return {
     name: 'Lichess Opening Explorer',
     namespace: 'https://github.com/bricemciver/GreasemonekeyScripts',
     description: 'Show master openings for the current position',
     license: 'MIT',
     version: '0.1',
-    grant: 'GM.xmlHttpRequest',
+    grant: ['GM.xmlHttpRequest'],
     connect: 'explorer.lichess.org',
     match: 'https://lichess.org/*',
     icon: 'https://icons.duckduckgo.com/ip3/lichess.org.ico',

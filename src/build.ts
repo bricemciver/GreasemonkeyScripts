@@ -1,6 +1,6 @@
 import { build } from 'vite'
 import monkey from 'vite-plugin-monkey'
-import type { MonkeyUserScript } from 'vite-plugin-monkey'
+import type { Userscript } from 'vite-plugin-monkey'
 import { version } from '../package.json'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -13,10 +13,10 @@ const pluginsDir = path.resolve('./src/plugins')
 
 // Manifests only contain type imports, so tsx can load them directly. The query string
 // busts Node's module cache so edited manifests are picked up on watch-mode rebuilds.
-async function loadManifest(pluginDir: string): Promise<MonkeyUserScript> {
+async function loadManifest(pluginDir: string): Promise<Userscript> {
   const url = pathToFileURL(path.join(pluginDir, 'manifest.ts'))
   url.searchParams.set('t', Date.now().toString())
-  const mod: { manifest: () => MonkeyUserScript } = await import(url.href)
+  const mod: { manifest: () => Userscript } = await import(url.href)
   return mod.manifest()
 }
 
@@ -32,9 +32,7 @@ async function buildScripts() {
       plugins: [
         monkey({
           entry: path.resolve(plugin, 'userscript.ts'),
-          build: {
-            fileName: `${name}.user.js`,
-          },
+          scriptFile: `${name}.user.js`,
           userscript: {
             ...manifest,
             version,

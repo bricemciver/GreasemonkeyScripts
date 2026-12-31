@@ -1,5 +1,5 @@
-import type { MonkeyUserScript } from 'vite-plugin-monkey'
-export function manifest(): MonkeyUserScript {
+import type { Userscript } from 'vite-plugin-monkey'
+export function manifest(): Userscript {
   return {
     name: 'Amazon CamelCamelCamel + Keepa Price Charts',
     namespace: 'https://github.com/bricemciver/GreasemonekeyScripts',
@@ -32,7 +32,7 @@ export function manifest(): MonkeyUserScript {
       'https://www.amazon.com.be/*',
     ],
     icon: 'https://icons.duckduckgo.com/ip3/amazon.com.ico',
-    grant: 'GM_addStyle',
+    grant: ['GM_addStyle'],
     'run-at': 'document-idle',
     noframes: true,
   }

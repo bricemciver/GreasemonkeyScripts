@@ -1,3 +1,5 @@
+import { gmRequest } from '../../common/gmRequest'
+
 interface InitResponse {
   uploadUrl: string
   stkToken: string
@@ -67,7 +69,7 @@ const getCsrfToken = async (): Promise<string> => {
   }
 
   log('Fetching CSRF token from Amazon sendtokindle page')
-  const response = await GM.xmlHttpRequest({
+  const response = await gmRequest({
     method: 'GET',
     url: AMAZON_SENDTOKINDLE_URL,
   })
@@ -212,7 +214,7 @@ const getEpubInfo = (): EpubInfo | null => {
 
 const downloadEpub = async (url: string): Promise<ArrayBuffer> => {
   log(`Downloading EPUB from ${url}`)
-  const response = await GM.xmlHttpRequest({
+  const response = await gmRequest({
     url,
     method: 'GET',
     responseType: 'arraybuffer',
@@ -226,7 +228,7 @@ const downloadEpub = async (url: string): Promise<ArrayBuffer> => {
 
 const headEpub = async (url: string): Promise<number | null> => {
   log(`Performing HEAD request for EPUB: ${url}`)
-  const response = await GM.xmlHttpRequest({ method: 'HEAD', url }).catch((e) => {
+  const response = await gmRequest({ method: 'HEAD', url }).catch((e) => {
     log('HEAD request failed', e)
     return null
   })
@@ -253,7 +255,7 @@ const initSendToKindle = async (fileSize: number, csrfToken: string): Promise<In
   }
 
   log('Sending init request to Amazon (/sendtokindle/init)')
-  const response = await GM.xmlHttpRequest({
+  const response = await gmRequest({
     method: 'POST',
     url: `${AMAZON_SENDTOKINDLE_URL}/init`,
     headers: {
@@ -282,7 +284,7 @@ const uploadEpub = async (uploadUrl: string, epubData: ArrayBuffer, csrfToken: s
     dataSize: epubData.byteLength,
   })
   log('Sending upload request')
-  const response = await GM.xmlHttpRequest({
+  const response = await gmRequest({
     method: 'PUT',
     url: uploadUrl,
     headers: {
@@ -337,7 +339,7 @@ const sendToKindle = async (
   }
 
   log('Sending final send request (/sendtokindle/send-v2)')
-  const response = await GM.xmlHttpRequest({
+  const response = await gmRequest({
     method: 'POST',
     url: `${AMAZON_SENDTOKINDLE_URL}/send-v2`,
     headers: {

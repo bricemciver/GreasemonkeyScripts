@@ -1,5 +1,5 @@
-import type { MonkeyUserScript } from 'vite-plugin-monkey'
-export function manifest(): MonkeyUserScript {
+import type { Userscript } from 'vite-plugin-monkey'
+export function manifest(): Userscript {
   return {
     name: 'Quordle Mild Cheat',
     namespace: 'https://github.com/bricemciver/GreasemonekeyScripts',

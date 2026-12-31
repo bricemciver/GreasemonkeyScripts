@@ -1,5 +1,5 @@
-import type { MonkeyUserScript } from 'vite-plugin-monkey'
-export function manifest(): MonkeyUserScript {
+import type { Userscript } from 'vite-plugin-monkey'
+export function manifest(): Userscript {
   return {
     name: 'Gutenberg Send to Kindle',
     namespace: 'https://github.com/bricemciver/GreasemonekeyScripts',
@@ -9,7 +9,7 @@ export function manifest(): MonkeyUserScript {
     version: '0.1',
     match: ['https://www.gutenberg.org/ebooks/*', 'https://gutenberg.org/ebooks/*'],
     icon: 'https://icons.duckduckgo.com/ip3/gutenberg.org.ico',
-    grant: 'GM.xmlHttpRequest',
+    grant: ['GM.xmlHttpRequest'],
     connect: ['amazon.com', 'gutenberg.org'],
     'run-at': 'document-end',
     supportURL: 'https://github.com/bricemciver/GreasemonkeyScripts/issues',

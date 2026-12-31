@@ -1,3 +1,4 @@
+import { gmRequest } from '../../common/gmRequest'
 import { defaultGame, startingPosition } from 'chessops/pgn'
 import { parseSan } from 'chessops/san'
 import { makeUci } from 'chessops/util'
@@ -110,7 +111,7 @@ const fetchExplorer = async (url: string): Promise<ChessDBResult | null> => {
   const cached = await cache.match(url)
   if (cached) return (await cached.json()) as ChessDBResult
 
-  const response = await GM.xmlHttpRequest({ method: 'GET', url })
+  const response = await gmRequest({ method: 'GET', url })
   if (response.status < 200 || response.status >= 300) {
     console.warn('Opening explorer returned', response.status)
     return null
