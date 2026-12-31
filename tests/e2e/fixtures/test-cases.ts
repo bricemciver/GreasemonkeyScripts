@@ -84,6 +84,18 @@ export const testCases: TestCase[] = [
   },
 
   // ============================================================
+  // ENTOURAGE
+  // ============================================================
+
+  {
+    // The panel button only appears after looking up a client, so this just checks the script loads
+    name: 'Entourage Openings by Day',
+    scriptName: 'entourage-openings',
+    targetUrl: 'https://entouragebeauty.secbooking.guestvision.net/Booking',
+    blocksAutomation: false,
+  },
+
+  // ============================================================
   // WORD GAMES
   // ============================================================
 

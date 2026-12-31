@@ -10,6 +10,7 @@ Parent project to hold all my Greasemonkey scripts
   - [Ancestry](#ancestry)
   - [Breeze](#breeze)
   - [eBay](#ebay)
+  - [Entourage](#entourage)
   - [Facebook](#facebook)
   - [Gutenberg](#gutenberg)
   - [Lichess](#lichess)
@@ -53,6 +54,10 @@ aren't ready for release and which may not even compile.
 ## eBay
 
 - [eBay Seller Hider](https://greasyfork.org/en/scripts/468324-ebay-seller-hider 'Homepage') - Hide items from low/poor feedback eBay sellers and sponsored items
+
+## Entourage
+
+- [Entourage Openings by Day](https://github.com/bricemciver/GreasemonkeyScripts/releases/latest/download/entourage-openings.user.js 'Download') - Lists the services with openings on a given day at the Entourage Institute of Beauty booking site
 
 ## Facebook
 
