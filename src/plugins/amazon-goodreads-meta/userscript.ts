@@ -1,3 +1,5 @@
+import { gmRequest } from '../../common/gmRequest'
+
 const asinRegex = /^[A-Z0-9]{10}$/
 const goodreadsRegex =
   /"aggregateRating":({"@type":"AggregateRating","ratingValue":.*?,"ratingCount":.*?,"reviewCount":.*?})/
@@ -33,7 +35,7 @@ const extractASINs = (): string[] => {
 }
 
 const fetchGoodreadsDataForASIN = (asin: string) => {
-  return GM.xmlHttpRequest({
+  return gmRequest({
     method: 'GET',
     url: `https://www.goodreads.com/book/isbn/${asin}`,
   })

@@ -3,8 +3,3 @@ allowBuilds:
   esbuild: true
   # postinstall installs the pre-commit hook configured in package.json
   simple-git-hooks: true
-
-overrides:
-  # postcss-url (via vite-plugin-monkey) pins minimatch ~3.0.4, which has a ReDoS advisory.
-  # Stay on the 3.x line: postcss-url calls minimatch as a CommonJS default function, which v4+ no longer exports.
-  'minimatch@<3.1.4': ^3.1.4

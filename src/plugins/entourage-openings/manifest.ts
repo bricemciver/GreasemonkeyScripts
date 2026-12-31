@@ -1,5 +1,5 @@
-import type { MonkeyUserScript } from 'vite-plugin-monkey'
-export function manifest(): MonkeyUserScript {
+import type { Userscript } from 'vite-plugin-monkey'
+export function manifest(): Userscript {
   return {
     name: 'Entourage Openings by Day',
     namespace: 'https://github.com/bricemciver/GreasemonkeyScripts',
